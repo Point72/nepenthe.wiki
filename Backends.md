@@ -14,7 +14,7 @@ from; backends are where *specs and locks* live.
 | ---------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
 | `file://`              | `LocalFs`       | Local filesystem; parent directories are created on write.                                      |
 | `s3://`                | `S3Fs`          | Bucket is the host, key is the path. Works with any S3-compatible store via `AWS_ENDPOINT_URL`. |
-| `https://` / `http://` | `ArtifactoryFs` | HTTP GET/PUT/DELETE. TLS uses the system trust store (honours an internal CA).                  |
+| `https://` / `http://` | `ArtifactoryFs` | HTTP GET/PUT/DELETE. TLS uses the system trust store (honors an internal CA).                   |
 
 ```rust
 use nepenthe_core::backend::SpecStore;
