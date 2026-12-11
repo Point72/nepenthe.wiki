@@ -30,7 +30,9 @@ through the `nepenthe` CLI and the Rust library.
       list      List the environments and releases in a registry
       diff-versions  Compare the package sets of two published releases
       compose   Compose several published environments into one lock
-      image     Build a SIF or OCI image from a published environment
+      patch     Patch a published release or a lock file, and write or publish the result
+      patches   Resolve patch files and manage the registry's default patch set
+      image     Build a SIF or OCI image from a published environment or a lock file
       cache     Manage the shared package cache
 
 Two aliases ship with the CLI: `np` is a drop-in shortcut for `nepenthe`, and
@@ -126,6 +128,19 @@ Package-provided activation scripts are left untouched.
 Unmarked legacy files at Nepenthe's reserved script paths are preserved;
 enabling generation reports a conflict, while disabling leaves them untouched.
 
+`create`, `sync`, `run`, `shell`, and `image build` apply the registry's
+default [patch set](Patching) when it has one. Pass `--patches <path-or-url>`
+to apply another patch file instead, or `--no-patches` to apply none:
+
+```bash
+nepenthe create app --registry file:///srv/nepenthe --python 3.11 \
+  --prefix ./envs/app --no-patches
+```
+
+A `--lock` install has no registry default, but accepts `--patches`. Applied
+and failed entries are printed to stderr. See
+[Opt in or out as a consumer](Patching#opt-in-or-out-as-a-consumer).
+
 Packages' `post-link` scripts are not run by default because they execute
 arbitrary package code during installation. For trusted channels and packages
 that require these scripts, pass `--link-scripts` to `create`, `unpack`, or `sync`.
@@ -145,6 +160,10 @@ nepenthe show app --registry file:///srv/nepenthe --platform linux-64 --python 3
 nepenthe pull app --registry file:///srv/nepenthe \
   --platform linux-64 --python 3.11 -o app.lock
 ```
+
+`pull` writes the lock as published. When the registry has a default
+[patch set](Patching), `pull` and `export --registry` print a note to stderr
+that the lock is unpatched.
 
 ### Export a conda `@EXPLICIT` spec
 
@@ -182,7 +201,9 @@ nepenthe diff --lock app.lock --env app --platform linux-64 --prefix ./envs/app
 ```
 
 `diff` and `status` work offline. They read the prefix's
-`conda-meta` directory and compare against the lock.
+`conda-meta` directory and compare against the lock. For a prefix installed
+with a patch set, `status` also prints the set's address and the entries that
+applied and failed.
 
 ### Activate
 
